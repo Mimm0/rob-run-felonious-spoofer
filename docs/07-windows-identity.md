@@ -13,47 +13,27 @@ change.
 | `InstallDate`/`InstallTime` | same key | kept consistent with each other |
 | `SQMClient\MachineId` | `HKLM\SOFTWARE\Microsoft\SQMClient` | telemetry identifier |
 | `DigitalProductId` | `...\CurrentVersion` | re-seeded |
-| Machine SID | `SAM\Domains\Account` | needs SYSTEM |
+| Machine SID | Windows account security data | Not modified |
 
-## The machine SID problem
+## Machine SID safety
 
-The local machine SID (`S-1-5-21-a-b-c`) lives in the SAM hive. That hive is not
-readable - let alone writable - by an administrator: only SYSTEM can open
-`HKLM\SAM\SAM\Domains\Account`.
+The former machine SID feature is disabled. Changing the local security
+identifier in the account database without keeping dependent security state
+consistent can disrupt account resolution and administrator access. Successful
+binary read-back does not demonstrate that sign-in or elevation still works.
 
-The product creates a one-shot scheduled task running as SYSTEM, does the work
-inside it, and deletes the task:
+The GUI option is disabled. Legacy `--machine-sid` and machine SID commands
+return an error; they no longer launch a privileged worker or modify the account
+database.
 
-```text
-FeloniousSpoofer.exe machinesid random
-   -> schtasks /create ... /ru SYSTEM
-   -> worker reads SAM\Domains\Account\V, saves it to msid.bak,
-      rewrites the domain SID and reads the value back,
-      writes a result file
-   -> schtasks /delete
-```
-
-The domain SID is the last `S-1-5-21` structure in the `V` value. Only the three
-sub-authorities change.
-
-### Why profiles survive
-
-A local account stores its *complete* SID in `SAM\Domains\Account\Users\<RID>\V`
-(`01 05 ... 05 15 00 00 00 <four DWORDs>`). The re-seed deliberately leaves those
-records alone: the user SIDs that key `ProfileList`, name profile ACLs and name
-the DPAPI `Protect\<SID>` folder do not change, so the profile the account already
-owns keeps loading after a reboot. This is a *domain* SID change, not a sysprep
-new-machine rewrite.
-
-The worker never trusts a write it has not read back. It re-reads `V` and
-compares every byte outside the twelve it changed; if the comparison fails, the
-operation is reported as failed and `msid.bak` is still available for restore.
-`machinesid check` reports how many account SIDs still carry the current domain
-prefix - after a re-seed they intentionally do not, and that is expected.
-
-If a future build needs a full SID migration (rewriting account SIDs, ProfileList
-keys, profile/NTUSER.DAT ACLs and the DPAPI folder), it must do all of those in one
-transaction; changing the account SIDs alone is what orphans profiles.
+If an earlier build affected your administrator access, stop using that build.
+Preserve any existing `msid.bak` and `msid.dat` files securely and do not copy
+them to another machine. The updated build prevents new SID writes but does not
+repair earlier changes. Use Microsoft-supported
+[Windows recovery options](https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows),
+such as an appropriate known-good restore point or recovery image, and consult
+the device administrator or Microsoft Support if necessary. Do not replace
+Windows sign-in or accessibility executables to bypass account access.
 
 ## Consistency matters
 

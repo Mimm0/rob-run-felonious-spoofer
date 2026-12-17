@@ -16,16 +16,14 @@ Before anything is written, the current value is recorded in a journal under
 | `gpu.dat` | display identity: class strings, description, mirror keys, memory |
 | `monitor.dat` | every EDID overridden, and the original |
 | `winid.dat` | install identity values |
-| `msid.dat` | the original and replacement machine SID |
-| `msid.bak` | the complete, byte-exact original `SAM\Domains\Account\V` value |
+| `msid.dat` / `msid.bak` | legacy machine SID recovery files; not accessed or modified by this build |
 
 Each file has a magic value, a version, a length and a checksum. A journal from a
 different version is re-captured rather than misinterpreted.
 
-`msid.bak` is written by the SYSTEM worker *before* the first byte of SAM is
-changed and restored byte-for-byte. If a machine-SID run is interrupted between
-the write and the journal update, restore still has the exact original; it never
-has to reconstruct the value from the SID alone.
+Machine SID modification and automatic raw-account-database restore are retired.
+Keep any legacy machine SID files intact; see
+[machine SID safety](07-windows-identity.md#machine-sid-safety) for recovery guidance.
 
 **Rule:** the journal is written and flushed *before* the change is sent to the
 driver. If the machine loses power mid-apply, the original is still on disk.

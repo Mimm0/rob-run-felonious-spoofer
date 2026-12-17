@@ -36,7 +36,6 @@ typedef struct _RS_OPTIONS {
     int Firmware;
     int BiosRegistry;
     int MachineGuid;
-    int MachineSid;
     int ProductId;
     int Nic;
     int Gpu;
@@ -79,7 +78,7 @@ static void rs_usage(void)
         L"Apply defaults: disk, full BIOS identity, network MACs, GPU and monitor identity.\n"
         L"Optional persistent vectors:\n"
         L"  --machine-guid          Also randomize the Windows MachineGuid.\n"
-        L"  --machine-sid           Also randomize the local machine SID.\n"
+        L"  --machine-sid           Disabled for Windows account safety.\n"
         L"  --product-id            Also randomize the Windows ProductId.\n"
         L"  --volume D:             Change an NTFS volume serial (explicit drive required).\n"
         L"  --allow-system-volume   Permit the selected volume to be the Windows volume.\n"
@@ -959,10 +958,6 @@ static int rs_apply(const RS_OPTIONS* options, RS_BACKUP* backup)
         if (!rs_save_winid())
             ++Failures;
     }
-    if (options->MachineSid) {
-        wchar_t* args[] = { L"machinesid", L"machinesid", L"random" };
-        Failures += rs_msid_command(3, args);
-    }
 
     if (options->Disk) {
         ULONG Disk;
@@ -1318,18 +1313,6 @@ static int rs_verify(const RS_BACKUP* backup, int require_original,
                 require_original ? L"ORIGINAL" : L"SPOOFED");
         }
     }
-    if (options->MachineSid) {
-        int State = rs_msid_state();
-        if (State < 0)
-            wprintf(L"  MachineSid: unknown\n");
-        else if (State == (require_original ? 0 : 1))
-            wprintf(L"  MachineSid: %s\n",
-                require_original ? L"ORIGINAL" : L"SPOOFED");
-        else {
-            wprintf(L"  MachineSid: CHANGED\n");
-            ++Failures;
-        }
-    }
     if ((check_all || options->WinId) && g_WinId.Captured) {
         int WinIdFailures = rs_winid_verify(&g_WinId, require_original);
         if (WinIdFailures) {
@@ -1494,10 +1477,6 @@ static int rs_restore(const RS_OPTIONS* options, RS_BACKUP* backup)
             Error, _countof(Error));
         if (!rs_save_winid())
             ++Failures;
-    }
-    if (options->MachineSid) {
-        wchar_t* args[] = { L"machinesid", L"machinesid", L"restore" };
-        Failures += rs_msid_command(3, args);
     }
 
     if (options->BiosRegistry && g_Bios.Captured) {
@@ -1807,7 +1786,7 @@ int wmain(int argc, wchar_t** argv)
         else if (!_wcsicmp(argv[Index], L"--machine-guid"))
             Options.MachineGuid = 1;
         else if (!_wcsicmp(argv[Index], L"--machine-sid"))
-            Options.MachineSid = 1;
+            return rs_msid_command(argc, argv);
         else if (!_wcsicmp(argv[Index], L"--product-id"))
             Options.ProductId = 1;
         else if (!_wcsicmp(argv[Index], L"--allow-system-volume"))

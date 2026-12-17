@@ -20,7 +20,6 @@ is the only file the user needs.
 GUI  ->  same executable, hidden CLI  ->  engine
                                         |-> user-mode vectors (registry)
                                         |-> driver IOCTL  ->  filters / patches
-                                        |-> SYSTEM task   ->  SAM hive
 ```
 
 The GUI does not reimplement anything: it builds an argument list and runs the
@@ -52,8 +51,8 @@ The engine keeps three kinds of state:
    value, version, length and checksum.
 2. **Driver state** - the shared key and the per-device filters, all in kernel
    memory and all discarded on disable or reboot.
-3. **Nothing else.** No services, no scheduled entries except the short-lived
-   machine SID worker, and no boot configuration changes.
+3. **No machine SID worker.** No scheduled task is created for machine SID
+   handling; that feature is disabled for account safety.
 
 ## Failure model
 
