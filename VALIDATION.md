@@ -77,7 +77,7 @@ restore step's own verification is the one that confirms the originals.
 | GPU memory size | `HardwareInformation.qwMemorySize`, `MemorySize` | matched to the spoofed model, then original |
 | Monitor EDID | `EDID_OVERRIDE` and `EDID` after enumeration | checksum-valid override, originals restored |
 | MachineGuid / ProductId / install identity | registry and WMI | spoofed, WMI refreshed, originals restored |
-| Machine SID | SYSTEM worker read-back, `msid.bak` re-read, and `whoami /user` | domain SID re-seeded; account SIDs untouched (the profile keys stay valid); original restored byte-for-byte from `msid.bak` |
+| Machine SID (retired) | Prior binary read-back did not validate administrator access | Disabled; the historical results above do not establish account safety. The new offline test checks that legacy commands reject invocation. |
 
 ## CI policy writes (regression notes from 12/1)
 

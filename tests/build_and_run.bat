@@ -22,7 +22,7 @@ link /nologo /OUT:build\test_state.exe build\test_state.obj build\state.obj adva
 build\test_state.exe || exit /b 1
 echo STATE_REPLACEMENT_TESTS_OK
 cl /nologo /W4 /MT /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS /I.. /I..\shared /I..\app /c test_msid.c /Fo:build\test_msid.obj || exit /b 1
-link /nologo /OUT:build\test_msid.exe build\test_msid.obj advapi32.lib || exit /b 1
+link /nologo /OUT:build\test_msid.exe build\test_msid.obj || exit /b 1
 build\test_msid.exe || exit /b 1
 echo MSID_TESTS_OK
 cl /nologo /W3 /MT /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS /I.. /I..\shared /I..\app /c test_nic.c /Fo:build\test_nic.obj || exit /b 1

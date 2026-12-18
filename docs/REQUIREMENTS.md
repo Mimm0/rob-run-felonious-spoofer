@@ -21,7 +21,7 @@ What the product must do (functional) and the constraints it must respect
 | F12 | Keep every GPU identity surface consistent: class key, DXGI, mirror keys, PnP property, memory size |
 | F13 | Write a checksum-valid EDID override and refresh it after monitor enumeration |
 | F14 | Spoof Windows install identity without breaking sign-in |
-| F15 | Re-seed the machine SID without orphaning user profiles |
+| F15 | Never modify the local machine SID or Windows account security database |
 | F16 | Detect journals that no longer match the live machine and say so by field |
 | F17 | Provide a self-test that exercises journals, generators and embedded payloads offline |
 
@@ -45,7 +45,7 @@ What the product must do (functional) and the constraints it must respect
 ## Environment requirements
 
 - Windows 10 or Windows 11 x64.
-- Administrator rights (the mapped driver, the SAM hive and device restarts).
+- Administrator rights (the mapped driver and device restarts).
 - A reboot is not required to apply, but a mapped driver does not survive a
   reboot; re-apply after one.
 

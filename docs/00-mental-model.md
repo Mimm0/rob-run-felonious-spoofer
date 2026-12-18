@@ -44,7 +44,7 @@ Some answers are pure registry reads. Others are produced by the kernel:
 | Disk serial/model/revision | storage driver reply to an IOCTL | only by filtering that reply |
 | MAC current/permanent | NDIS through the miniport | only by filtering the device |
 | SMBIOS strings, UUID | firmware table in physical memory | only by patching kernel memory |
-| Machine SID | `SAM` hive, SYSTEM-only | only as SYSTEM |
+| Machine SID | Windows account security database | modification is disabled |
 
 That table is also the reason the product ships a kernel driver: the second half
 of the list cannot be reached from user mode by any legitimate API.

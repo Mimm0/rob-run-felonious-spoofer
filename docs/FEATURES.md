@@ -55,15 +55,13 @@ used and the state it reports.
 - Monitor device restart, then a second rewrite of the volatile `EDID` cache.
 - Journaled in `monitor.dat`; restore returns the exact original blocks.
 
-## Windows identity (`--winid`, `--machine-guid`, `--product-id`, `--machine-sid`)
+## Windows identity (`--winid`, `--machine-guid`, `--product-id`)
 
 - MachineGuid, ProductId, SQM MachineId.
 - Consistent InstallDate and InstallTime, DigitalProductId.
 - WMI cache refresh after the changes.
-- Machine SID re-seeded through a one-shot SYSTEM task; the account SIDs and the
-  profiles that use them are left untouched.
-- Journaled in `winid.dat` (v2 keeps the replacement too) and `msid.bak` (the
-  byte-exact original SAM value); restore does not reconstruct the SID.
+- Machine SID modification is disabled for account safety.
+- Supported install-identity values are journaled in `winid.dat` (v2 keeps the replacement too).
 
 ## Volume serial (`--volume D:`)
 

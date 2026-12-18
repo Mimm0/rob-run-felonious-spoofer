@@ -134,7 +134,7 @@ static void gui_busy(int busy)
     }
     for (Index = 0; Index < _countof(g_VectorButtons); ++Index) {
         HWND Control = GetDlgItem(g_Window, g_VectorButtons[Index]);
-        EnableWindow(Control, !busy);
+        EnableWindow(Control, !busy && g_VectorButtons[Index] != ID_MACHINE_SID);
         InvalidateRect(Control, NULL, TRUE);
     }
     EnableWindow(g_Drive, !busy && g_Checks[ID_VOLUME - ID_DISK]);
@@ -244,7 +244,7 @@ static void gui_run(const wchar_t* arguments)
 
 static int gui_checked(int id)
 {
-    if (id < ID_DISK || id > ID_ALLOW_SYSTEM)
+    if (id < ID_DISK || id > ID_ALLOW_SYSTEM || id == ID_MACHINE_SID)
         return 0;
     return g_Checks[id - ID_DISK] != 0;
 }
@@ -257,7 +257,7 @@ static void gui_apply(void)
 
     if (!gui_checked(ID_DISK) && !gui_checked(ID_FIRMWARE) &&
         !gui_checked(ID_BIOS) && !gui_checked(ID_NIC) &&
-        !gui_checked(ID_MACHINE_GUID) && !gui_checked(ID_MACHINE_SID) &&
+        !gui_checked(ID_MACHINE_GUID) &&
         !gui_checked(ID_PRODUCT_ID) && !gui_checked(ID_GPU) &&
         !gui_checked(ID_MONITOR) && !gui_checked(ID_WINID) &&
         !gui_checked(ID_VOLUME)) {
@@ -273,7 +273,6 @@ static void gui_apply(void)
     if (!gui_checked(ID_MONITOR)) wcscat_s(Arguments, _countof(Arguments), L" --no-monitor");
     if (!gui_checked(ID_WINID)) wcscat_s(Arguments, _countof(Arguments), L" --no-winid");
     if (gui_checked(ID_MACHINE_GUID)) wcscat_s(Arguments, _countof(Arguments), L" --machine-guid");
-    if (gui_checked(ID_MACHINE_SID)) wcscat_s(Arguments, _countof(Arguments), L" --machine-sid");
     if (gui_checked(ID_PRODUCT_ID)) wcscat_s(Arguments, _countof(Arguments), L" --product-id");
     if (gui_checked(ID_VOLUME)) {
         wchar_t Letter;
@@ -323,7 +322,8 @@ static void gui_command(int id)
     case ID_RESTORE:
         if (MessageBoxW(g_Window,
                 L"Restore every recorded original value?\r\n\r\n"
-                L"Unexpected third-party changes will be left untouched.",
+                L"Unexpected third-party changes will be left untouched.\r\n"
+                L"Machine SID is excluded; legacy changes require Windows recovery.",
                 L"CONFIRM RESTORE", MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2) == IDYES)
             gui_run(L"restore --yes --allow-system-volume");
         break;
@@ -510,7 +510,7 @@ static int gui_create(HWND window)
     gui_checkbox(L"BIOS registry identity", ID_BIOS, 1);
     gui_checkbox(L"Network adapter MACs + permanent", ID_NIC, 1);
     gui_checkbox(L"Windows MachineGuid", ID_MACHINE_GUID, 0);
-    gui_checkbox(L"Windows machine SID", ID_MACHINE_SID, 0);
+    EnableWindow(gui_checkbox(L"Windows machine SID (disabled)", ID_MACHINE_SID, 0), FALSE);
     gui_checkbox(L"Windows ProductId", ID_PRODUCT_ID, 0);
     gui_checkbox(L"GPU OS identity", ID_GPU, 1);
     gui_checkbox(L"Monitor EDID override", ID_MONITOR, 1);
@@ -984,6 +984,8 @@ static LRESULT CALLBACK gui_wndproc(HWND window, UINT message,
     case WM_COMMAND:
         if (HIWORD(wparam) == BN_CLICKED) {
             int Id = LOWORD(wparam);
+            if (Id == ID_MACHINE_SID)
+                return 0;
             if (Id >= ID_DISK && Id <= ID_ALLOW_SYSTEM) {
                 g_Checks[Id - ID_DISK] ^= 1;
                 InvalidateRect(GetDlgItem(window, Id), NULL, TRUE);

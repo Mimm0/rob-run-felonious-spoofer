@@ -15,12 +15,17 @@ observation actually happens, and why the code does what it does.
 1. Run `dist\FeloniousSpoofer.exe` as administrator.
 2. Pick the vectors you want, press **APPLY**.
 3. Launch the game.
-4. When you are done, press **RESTORE** to return every value to its original.
+4. When you are done, press **RESTORE** for supported, recorded values. Machine SID is excluded.
 
-Every change is journaled to `%ProgramData%\FeloniousSpoofer` before it is made,
-so restore is exact. No boot configuration is touched, and the shipped driver does
-not require test signing. The one-shot SYSTEM task used by the machine-SID vector
-is deleted after it runs.
+**Windows account safety:** Machine SID modification has been retired because
+direct writes to the Windows account database can cause loss of administrator
+access. The legacy command and switch now fail without making changes.
+Existing `msid.bak` and `msid.dat` files are left untouched; this build does not
+automatically repair previously affected systems. See
+[recovery guidance](docs/07-windows-identity.md#machine-sid-safety).
+
+Every supported change is intended to be journaled before it is made.
+No boot configuration is touched, and the shipped driver does not require test signing.
 
 ---
 
@@ -35,7 +40,7 @@ is deleted after it runs.
 | [04 - Network identity](docs/04-network-identity.md) | MAC addresses (current and permanent), the registry path versus the NDIS path, and the device filter |
 | [05 - GPU identity](docs/05-gpu-identity.md) | The five places a display adapter describes itself, and why a card's PCI IDs stay physical |
 | [06 - Monitor identity](docs/06-monitor-identity.md) | EDID, checksums, and the registry override Windows honours |
-| [07 - Windows identity](docs/07-windows-identity.md) | MachineGuid, ProductId, install identity, and the machine SID behind a SYSTEM-only key |
+| [07 - Windows identity](docs/07-windows-identity.md) | MachineGuid, ProductId, install identity, and machine SID safety |
 | [08 - Verification and restore](docs/08-verification-and-restore.md) | Journals, what "verified" means, and how drift is detected |
 | [09 - What an anti-cheat actually reads](docs/09-what-eac-reads.md) | A measured trace of Easy Anti-Cheat, and the honest boundaries of what is spoofable |
 | [10 - Windows settings and requirements](docs/10-windows-requirements.md) | Every OS setting, security feature and per-vector condition the tool depends on |
